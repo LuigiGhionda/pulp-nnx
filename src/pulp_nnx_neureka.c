@@ -26,6 +26,8 @@
 #include <stdint.h>
 #include <sys/types.h>
 
+#define RESILIENCE_MODE 1
+
 void neureka_nnx_init(neureka_dev_t *dev, neureka_bsp_conf_t *conf) {
   neureka_bsp_open(conf);
   hwpe_soft_clear(&dev->hwpe_dev);
@@ -56,7 +58,7 @@ int neureka_nnx_dispatch(neureka_dev_t *dev, neureka_task_t *task) {
   return 0;
 }
 
-int neureka_nnx_resolve_check(neureka_dev_t *dev, neureka_task_t *task) {
+int neureka_nnx_resolve_check_queue(neureka_dev_t *dev, neureka_task_t *task) {
 #if __PLATFORM__ == ARCHI_PLATFORM_GVSOC
   // GVSOC model has a broken running_id so resolve_check
   // conservativly looks if the task queue is empty.
@@ -69,9 +71,20 @@ int neureka_nnx_resolve_check(neureka_dev_t *dev, neureka_task_t *task) {
 #endif
 }
 
+int neureka_nnx_resolve_check_int_error(neureka_dev_t *dev) {
+  return neureka_task_int_error(dev);
+}
+
+void neureka_nnx_restart(neureka_dev_t *dev){
+  hwpe_soft_clear(&dev->hwpe_dev);
+  hwpe_task_queue_release_and_run(&dev->hwpe_dev);
+}
+
 void neureka_nnx_resolve_wait(neureka_dev_t *dev, neureka_task_t *task) {
-  while (!neureka_nnx_resolve_check(dev, task)) {
+  while (!neureka_nnx_resolve_check_queue(dev, task)) {
     neureka_bsp_event_wait_and_clear();
+    if (RESILIENCE_MODE && neureka_nnx_resolve_check_int_error(dev))
+      neureka_nnx_restart(dev);
   }
 }
 

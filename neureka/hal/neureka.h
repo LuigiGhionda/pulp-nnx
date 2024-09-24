@@ -33,5 +33,6 @@ typedef struct neureka_dev_t {
 int neureka_task_queue_tasks_in_flight(neureka_dev_t *dev);
 int neureka_task_queue_empty(neureka_dev_t *dev);
 int neureka_task_queue_full(neureka_dev_t *dev);
+int neureka_task_int_error(neureka_dev_t *dev);
 
 #endif // __NEUREKA_H__

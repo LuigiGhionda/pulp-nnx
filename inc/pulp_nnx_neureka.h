@@ -48,11 +48,24 @@ void neureka_nnx_dispatch_wait(neureka_dev_t *dev);
  */
 int neureka_nnx_dispatch(neureka_dev_t *dev, neureka_task_t *task);
 
-/** neureka_nnx_resolve_check
+/** neureka_nnx_resolve_check_queue
  *
  * Check whether the task has been resolved.
  */
-int neureka_nnx_resolve_check(neureka_dev_t *dev, neureka_task_t *task);
+int neureka_nnx_resolve_check_queue(neureka_dev_t *dev, neureka_task_t *task);
+
+/** neureka_nnx_resolve_check_int_error
+ *
+ * Check whether the task has been halted due to an error.
+ */
+int neureka_nnx_resolve_check_int_error(neureka_dev_t *dev);
+
+/** neureka_nnx_restart
+ *
+ * Restart the task after an internal error is detected.
+ */
+void neureka_nnx_restart(neureka_dev_t *dev);
+
 
 /** neureka_nnx_resolve_wait
  *
