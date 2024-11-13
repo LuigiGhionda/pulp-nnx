@@ -26,7 +26,9 @@
 #include <stdint.h>
 #include <sys/types.h>
 
-#define RESILIENCE_MODE 1
+#ifndef RESILIENCE_MODE 1
+  #define RESILIENCE_MODE 1
+#endif
 
 void neureka_nnx_init(neureka_dev_t *dev, neureka_bsp_conf_t *conf) {
   neureka_bsp_open(conf);
